@@ -2084,6 +2084,16 @@ function TabBar({ activeTab, view, year, onSelectMonth, yearData }) {
   const currentMonthIdx = now.getMonth();
   const pastMonthsCount = isCurrentYear ? currentMonthIdx : 0;
   const isCollapsed = pastMonthsCount > 0 && !showPastMonths;
+  const stripRef = useRef(null);
+  const anchorIdx = view === "month" ? activeTab : currentMonthIdx;
+
+  // Po rozwinięciu "Poprzednie" przewiń pasek tak, by widać było aktywny miesiąc i dwa poprzednie
+  useEffect(() => {
+    if (!showPastMonths || !stripRef.current) return;
+    const strip = stripRef.current;
+    const target = strip.querySelector('[data-month="' + Math.max(0, anchorIdx - 2) + '"]');
+    if (target) strip.scrollTo({ left: Math.max(0, target.offsetLeft - strip.offsetLeft - 4), behavior: "instant" });
+  }, [showPastMonths]);
 
   const renderMonthButton = (name, idx) => {
     const isActive = view === "month" && activeTab === idx;
@@ -2091,6 +2101,7 @@ function TabBar({ activeTab, view, year, onSelectMonth, yearData }) {
     return (
       <button
         key={name}
+        data-month={idx}
         onClick={() => onSelectMonth(idx)}
         className="flex-shrink-0 px-3.5 py-1.5 rounded-lg text-sm font-medium transition whitespace-nowrap flex items-center gap-1.5"
         style={{
@@ -2112,7 +2123,7 @@ function TabBar({ activeTab, view, year, onSelectMonth, yearData }) {
   return (
     <div className="sticky top-0 z-20 border-b" style={{ background: SURFACE, borderColor: LINE_COLOR }}>
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="flex gap-1 overflow-x-auto py-2" style={{ scrollbarWidth: "thin" }}>
+        <div ref={stripRef} className="flex gap-1 overflow-x-auto py-2" style={{ scrollbarWidth: "thin" }}>
           {pastMonthsCount > 0 && (
             <button
               onClick={() => setShowPastMonths((v) => !v)}
