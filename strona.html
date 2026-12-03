@@ -895,7 +895,14 @@
   function hoursWord(h){ return h === 1 ? "godzinę" : (h >= 2 && h <= 4 ? "godziny" : "godzin"); }
   function openDurationModal(){
     const h = getDurationMin() / 60;
-    openFullModal(`W tym dniu nie mogę zarezerwować ${h} ${hoursWord(h)} dla Ciebie. Zadzwoń, a postaram się dopasować ☺️`, "Pracuję do 18:00");
+    // powód: limit 18:00 (godzina bez kolizji z innymi zleceniami istnieje, ale zlecenie skończyłoby się po 18:00) albo zajęty dzień
+    const busy = slotsByDate[selectedDate] || [];
+    const blockedBy18 = SLOT_HOURS.some((hr) => {
+      const st = hr * 60, en = st + getDurationMin();
+      if (en <= LAST_END_HOUR * 60) return false;
+      return !busy.some((r) => st < timeToMin(r.end) && timeToMin(r.start) < en);
+    });
+    openFullModal(`W tym dniu nie mogę zarezerwować ${h} ${hoursWord(h)} dla Ciebie. Zadzwoń, a postaram się dopasować ☺️`, blockedBy18 ? "Pracuję do 18:00" : "Brak wolnych terminów");
   }
   // czy dany dzień ma jakąkolwiek wolną godzinę dla podanego czasu trwania (w godzinach)
   function dayHasFreeSlot(dateStr, durHours){
