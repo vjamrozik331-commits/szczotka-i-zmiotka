@@ -67,9 +67,20 @@
   @media (max-width:760px){ nav.site-nav .navlink{display:none;} }
   @media (max-width:600px){ header.site{position:static;} } /* na telefonie wysoki nagłówek nie zajmuje miejsca przy pisaniu */
   @media (max-width:600px){
-    .header-row{flex-direction:column; align-items:flex-start; gap:14px; padding:16px 20px;}
-    nav.site-nav{width:100%;}
-    .btn-call{width:100%; justify-content:center;}
+    /* telefon: logo, linki, social i długi przycisk - wszystko widoczne bez klikania */
+    .header-row{display:grid; grid-template-columns:repeat(3,1fr); align-items:center; gap:8px 10px; padding:12px 20px 14px;}
+    .brand-col,nav.site-nav{display:contents;}
+    .brand{grid-column:1 / -1; grid-row:1;}
+    .brand img:first-child{height:30px;}
+    header.site .header-social-label{display:none;}
+    nav.site-nav a.navlink{display:flex; grid-row:2; align-items:center; justify-content:center; min-height:44px; opacity:1; font-size:0.9rem; font-weight:600; color:var(--primary); border-top:1px solid var(--line); text-align:center;}
+    nav.site-nav a.navlink:nth-of-type(1){grid-column:1;}
+    nav.site-nav a.navlink:nth-of-type(2){grid-column:2;}
+    nav.site-nav a.navlink:nth-of-type(3){grid-column:3;}
+    header.site .social-icons{grid-column:1 / -1; grid-row:3; justify-content:center; padding-top:6px;}
+    header.site .social-icons a{width:40px; height:40px;}
+    header.site .social-icons a.icon-pill{width:auto;}
+    .btn-call{grid-column:1 / -1; grid-row:4; width:100%; justify-content:center; padding:14px 18px; font-size:0.95rem;}
   }
 
   /* hero */
@@ -352,8 +363,8 @@
   .area-chips .chip{background:transparent; border:1.5px solid #CFE0D8; color:var(--primary);}
   .area-chips .chip:first-child{background:var(--primary); color:#fff; border-color:var(--primary);}
   @media (max-width:860px){
-    .area-chips{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; justify-content:stretch;}
-    .area-chips .chip{text-align:center; padding:9px 4px; font-size:0.78rem; white-space:nowrap;}
+    .area-chips{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; justify-content:stretch;}
+    .area-chips .chip{text-align:center; padding:9px 0; font-size:0.65rem; white-space:normal; overflow-wrap:anywhere; min-width:0; line-height:1.25; display:flex; align-items:center; justify-content:center;}
     .area-chips .chip:first-child{grid-column:1 / -1; font-size:0.85rem;}
   }
   @media (max-width:720px){
