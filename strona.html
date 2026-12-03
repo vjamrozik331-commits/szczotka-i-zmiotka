@@ -258,6 +258,8 @@
   .sat-modal-box h3{font-family:var(--display); color:var(--primary); font-size:1.3rem; margin:0 0 10px;}
   .sat-modal-box p{color:#3E5850; line-height:1.55; margin:0 0 18px; font-size:0.98rem;}
   .sat-modal-call{display:flex; justify-content:center; width:100%; box-sizing:border-box; text-decoration:none;}
+  .sat-modal-set{border:none; cursor:pointer; font-family:var(--body); margin-bottom:10px;}
+  .sat-modal-call.alt{background:transparent; color:var(--primary); border:1px solid var(--line); box-shadow:none;}
   .sat-modal-close{margin-top:10px; width:100%; padding:12px; border:1px solid var(--line); background:transparent; border-radius:999px; font-family:var(--body); font-size:1rem; color:var(--primary); cursor:pointer;}
   .cal-sat-note{margin-top:12px; padding:10px 12px; border-radius:10px; background:#F7F1DF; border:1px solid #E7DBB4; font-size:0.84rem; line-height:1.4; color:#6B5522;}
   .cal-sat-note a{color:inherit; font-weight:700; white-space:nowrap;}
@@ -628,7 +630,8 @@
       <div class="sat-modal-icon">📞</div>
       <h3 id="fullModalTitle">Brak wolnych terminów</h3>
       <p id="fullModalText"></p>
-      <a class="btn-primary sat-modal-call" href="tel:537200464">Zadzwoń: 537 200 464</a>
+      <button type="button" class="btn-primary sat-modal-call sat-modal-set" id="fullModalSet" style="display:none;"></button>
+      <a class="btn-primary sat-modal-call" id="fullModalCall" href="tel:537200464">Zadzwoń: 537 200 464</a>
       <button type="button" class="sat-modal-close" id="fullModalClose">Zamknij</button>
     </div>
   </div>
@@ -882,13 +885,25 @@
   document.getElementById("satModalClose").addEventListener("click", closeSatModal);
   const fullModal = document.getElementById("fullModal");
   function closeFullModal(){ fullModal.style.display = "none"; }
-  function openFullModal(text, title){
+  function openFullModal(text, title, opts){
+    opts = opts || {};
     document.getElementById("fullModalTitle").textContent = title || "Brak wolnych terminów";
-    document.getElementById("fullModalText").textContent = text;
+    const txt = document.getElementById("fullModalText");
+    if (opts.html) txt.innerHTML = text; else txt.textContent = text;
+    const setBtn = document.getElementById("fullModalSet");
+    setBtn.style.display = opts.setHours ? "flex" : "none";
+    if (opts.setHours) setBtn.textContent = `Ustaw ${opts.setHours} ${hoursWord(opts.setHours)}`;
+    setBtn.dataset.hours = opts.setHours || "";
+    document.getElementById("fullModalCall").classList.toggle("alt", !!opts.setHours);
     fullModal.style.display = "flex";
     const c = document.getElementById("fullModalClose"); if (c) c.focus();
   }
   fullModal.addEventListener("click", (e) => { if (e.target === fullModal) closeFullModal(); });
+  document.getElementById("fullModalSet").addEventListener("click", () => {
+    const hrs = document.getElementById("fullModalSet").dataset.hours;
+    closeFullModal();
+    if (hrs) { bfDuration.value = hrs; bfDuration.dispatchEvent(new Event("change")); }
+  });
   document.getElementById("fullModalClose").addEventListener("click", closeFullModal);
   document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; if (satModal.style.display !== "none" || fullModal.style.display !== "none") { closeSatModal(); closeFullModal(); } else { closeBook(); } });
   // brak miejsca na wybrany czas pracy (zlecenie musi skończyć się do 18:00)
@@ -902,7 +917,15 @@
       if (en <= LAST_END_HOUR * 60) return false;
       return !busy.some((r) => st < timeToMin(r.end) && timeToMin(r.start) < en);
     });
-    openFullModal(`W tym dniu nie mogę zarezerwować ${h} ${hoursWord(h)} dla Ciebie. Zadzwoń, a postaram się dopasować ☺️`, blockedBy18 ? "Pracuję do 18:00" : "Brak wolnych terminów");
+    const title = blockedBy18 ? "Pracuję do 18:00" : "Brak wolnych terminów";
+    // najdłuższy czas z listy, który jeszcze mieści się w tym dniu
+    const opts = Array.from(bfDuration.options).map((o) => Number(o.value)).filter((v) => v < h).sort((a, b) => b - a);
+    const maxH = opts.find((v) => dayHasFreeSlot(selectedDate, v));
+    if (maxH) {
+      openFullModal(`W tym dniu nie mogę zarezerwować ${h} ${h === 1 ? "godziny" : "godzin"}, ale zmieszczę <b>maksymalnie ${maxH} ${hoursWord(maxH)}</b>. Możesz skrócić czas albo wybrać inny dzień. A jeśli to za mało, zadzwoń, a postaram się dopasować ☺️`, title, { html: true, setHours: maxH });
+    } else {
+      openFullModal("W tym dniu nie ma już wolnych terminów. Zadzwoń, a postaram się dopasować ☺️", "Brak wolnych terminów");
+    }
   }
   // czy dany dzień ma jakąkolwiek wolną godzinę dla podanego czasu trwania (w godzinach)
   function dayHasFreeSlot(dateStr, durHours){
