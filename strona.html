@@ -198,8 +198,10 @@
   .values-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:16px;}
   @media (max-width:960px){ .values-grid{grid-template-columns:repeat(3,1fr);} }
   @media (max-width:640px){
-    .values-grid{grid-template-columns:repeat(2,1fr);}
-    .value-card:last-child{grid-column:1 / -1; max-width:260px; margin:0 auto;}
+    .values-grid{grid-template-columns:1fr; gap:10px;}
+    .values-grid .value-card{display:grid; grid-template-columns:44px 1fr; column-gap:14px; align-items:start; padding:16px 18px; text-align:left;}
+    .values-grid .value-card .value-icon{grid-row:1 / span 2; margin:0;}
+    .value-card h4{margin:0 0 4px;}
   }
   .value-card{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:22px 18px; text-align:center;}
   .value-icon{
