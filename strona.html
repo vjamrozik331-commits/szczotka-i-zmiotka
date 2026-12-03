@@ -577,8 +577,7 @@
             <div class="slot-picker-label">Wybierz godzinę</div>
             <div class="slot-grid" id="slotGrid"></div>
             <div class="slot-note" id="slotLimit" style="display:none; color:var(--primary); font-weight:600;"></div>
-            <div class="slot-note">Zajęte godziny są wyliczone na podstawie moich obecnych zleceń tego dnia. <strong style="color:var(--primary);">Zlecenie musi zakończyć się najpóźniej o 18:00. Pracę po godzinie 18:00 ustalam indywidualnie, więc w takim przypadku najpierw zadzwoń: <a href="tel:537200464" style="color:inherit; white-space:nowrap;">537 200 464</a>.</strong></div>
-            <div class="slot-note" id="slotNone" style="display:none; color:var(--coral);">Brak wolnych terminów w wybranym czasie. Wybierz inny dzień lub krótszy czas, albo zadzwoń: <a href="tel:537200464">537 200 464</a> – postaram się dopasować ☺️</div>
+            <div class="slot-note"><strong style="color:var(--primary);">Zlecenie musi zakończyć się najpóźniej o 18:00.</strong></div>
           </div>
         </div>
         <div id="bookStep2" style="display:none;">
@@ -883,14 +882,21 @@
   document.getElementById("satModalClose").addEventListener("click", closeSatModal);
   const fullModal = document.getElementById("fullModal");
   function closeFullModal(){ fullModal.style.display = "none"; }
-  function openFullModal(text){
+  function openFullModal(text, title){
+    document.getElementById("fullModalTitle").textContent = title || "Brak wolnych terminów";
     document.getElementById("fullModalText").textContent = text;
     fullModal.style.display = "flex";
     const c = document.getElementById("fullModalClose"); if (c) c.focus();
   }
   fullModal.addEventListener("click", (e) => { if (e.target === fullModal) closeFullModal(); });
   document.getElementById("fullModalClose").addEventListener("click", closeFullModal);
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeSatModal(); closeFullModal(); closeBook(); } });
+  document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; if (satModal.style.display !== "none" || fullModal.style.display !== "none") { closeSatModal(); closeFullModal(); } else { closeBook(); } });
+  // brak miejsca na wybrany czas pracy (zlecenie musi skończyć się do 18:00)
+  function hoursWord(h){ return h === 1 ? "godzinę" : (h >= 2 && h <= 4 ? "godziny" : "godzin"); }
+  function openDurationModal(){
+    const h = getDurationMin() / 60;
+    openFullModal(`W tym dniu nie mogę zarezerwować ${h} ${hoursWord(h)} dla Ciebie. Zadzwoń, a postaram się dopasować ☺️`, "Pracuję do 18:00");
+  }
   // czy dany dzień ma jakąkolwiek wolną godzinę dla podanego czasu trwania (w godzinach)
   function dayHasFreeSlot(dateStr, durHours){
     durOverrideMin = durHours ? durHours * 60 : 0;
@@ -947,10 +953,11 @@
         bfSubmit.textContent = "Wybierz godzinę";
         selectedChip.innerHTML = "";
         // brak wolnych godzin tego dnia → komunikat w okienku
-        if (!dayHasFreeSlot(selectedDate, 0)) {
+        if (!dayHasFreeSlot(selectedDate, 1)) {
           openFullModal("Tego dnia nie ma już wolnych terminów. Zadzwoń, a postaram się dopasować ☺️");
         } else {
           openBook();
+          if (!dayHasFreeSlot(selectedDate, 0)) openDurationModal();
         }
       });
     });
@@ -976,8 +983,6 @@
         limEl.style.display = "block";
       } else { limEl.style.display = "none"; }
     }
-    const noneEl = document.getElementById("slotNone");
-    if (noneEl) noneEl.style.display = SLOT_HOURS.some((h) => slotIsFree(selectedDate, h)) ? "none" : "block";
     slotGrid.querySelectorAll(".slot-btn:not(:disabled)").forEach((el) => {
       el.addEventListener("click", () => {
         selectedTime = el.getAttribute("data-time");
@@ -998,6 +1003,7 @@
     bfSubmit.textContent = "Wybierz godzinę";
     selectedChip.innerHTML = "";
     renderSlotPicker();
+    if (selectedDate && !dayHasFreeSlot(selectedDate, 0)) openDurationModal();
   });
 
   if (db) {
