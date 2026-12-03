@@ -899,14 +899,16 @@
     fullModal.style.display = "flex";
     const c = document.getElementById("fullModalClose"); if (c) c.focus();
   }
-  fullModal.addEventListener("click", (e) => { if (e.target === fullModal) closeFullModal(); });
+  // "Zamknij" / tło / Esc w okienku z telefonem zamyka też okno rezerwacji pod spodem (klient rezygnuje)
+  function dismissFullModal(){ closeFullModal(); closeBook(); }
+  fullModal.addEventListener("click", (e) => { if (e.target === fullModal) dismissFullModal(); });
   document.getElementById("fullModalSet").addEventListener("click", () => {
     const hrs = document.getElementById("fullModalSet").dataset.hours;
     closeFullModal();
     if (hrs) { bfDuration.value = hrs; bfDuration.dispatchEvent(new Event("change")); durAutoSet = true; }
   });
-  document.getElementById("fullModalClose").addEventListener("click", closeFullModal);
-  document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; if (satModal.style.display !== "none" || fullModal.style.display !== "none") { closeSatModal(); closeFullModal(); } else { closeBook(); } });
+  document.getElementById("fullModalClose").addEventListener("click", dismissFullModal);
+  document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; if (satModal.style.display !== "none" || fullModal.style.display !== "none") { closeSatModal(); dismissFullModal(); } else { closeBook(); } });
   // brak miejsca na wybrany czas pracy (zlecenie musi skończyć się do 18:00)
   function hoursWord(h){ return h === 1 ? "godzinę" : (h >= 2 && h <= 4 ? "godziny" : "godzin"); }
   function openDurationModal(){
