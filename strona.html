@@ -208,7 +208,7 @@
   @media (max-width:720px){ .process-grid{grid-template-columns:1fr;} .process-step{border-right:none; border-bottom:1px solid var(--line);} .process-num{font-size:2.8rem;} }
 
   /* booking */
-  .booking-wrap{display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:start; background:var(--surface); border:1px solid var(--line); border-radius:24px; padding:40px;}
+  .booking-wrap{display:grid; grid-template-columns:1fr; max-width:520px; margin:0 auto; gap:40px; align-items:start; background:var(--surface); border:1px solid var(--line); border-radius:24px; padding:40px;}
   @media (max-width:900px){ .booking-wrap{grid-template-columns:1fr; padding:24px;} }
   .cal-head{display:flex; align-items:center; justify-content:center; gap:14px; margin-bottom:18px;}
   .cal-head .cal-label{font-family:var(--display); font-weight:600; color:var(--primary); font-size:1.1rem; min-width:130px; text-align:center;}
@@ -243,6 +243,15 @@
   .cal-legend .dot.free{background:var(--primary-soft); border:1px solid var(--primary);}
   .cal-legend .dot.busy{background:#E4EAE7;}
   .cal-legend .dot.phone{background:#F0EAD9; border:1px dashed #D8C48F;}
+  .book-modal{position:fixed; inset:0; z-index:250; background:rgba(21,74,63,0.55); align-items:center; justify-content:center; padding:16px;}
+  .book-modal-box{background:#fff; border-radius:20px; width:100%; max-width:480px; max-height:calc(100vh - 32px); max-height:calc(100dvh - 32px); display:flex; flex-direction:column; box-shadow:0 20px 50px rgba(0,0,0,0.25); overflow:hidden;}
+  .book-modal-head{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px 16px; border-bottom:1px solid var(--line); flex-shrink:0;}
+  .book-modal-title{font-family:var(--display); color:var(--primary); font-size:1.1rem; font-weight:600; text-align:center; flex:1;}
+  .book-back,.book-close{border:1px solid var(--line); background:transparent; border-radius:999px; font-family:var(--body); font-size:0.9rem; color:var(--primary); cursor:pointer; padding:7px 12px; white-space:nowrap; min-height:36px;}
+  .book-close{width:36px; padding:0; font-size:1rem; flex-shrink:0;}
+  .book-modal-body{padding:16px 18px 20px; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;}
+  .book-modal .slot-picker{margin-top:16px; padding-top:0; border-top:none;}
+  .book-modal .booking-form{margin:0;}
   .sat-modal{position:fixed; inset:0; z-index:300; background:rgba(21,74,63,0.55); align-items:center; justify-content:center; padding:24px;}
   .sat-modal-box{background:#fff; border-radius:20px; padding:28px 24px 22px; max-width:360px; width:100%; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,0.25);}
   .sat-modal-icon{font-size:2rem; margin-bottom:6px;}
@@ -543,6 +552,69 @@
     </div>
   </section>
 
+  <div id="bookModal" class="book-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="bookModalTitle">
+    <div class="book-modal-box">
+      <div class="book-modal-head">
+        <button type="button" class="book-back" id="bookBack" style="display:none;">‹ Zmień godzinę</button>
+        <div class="book-modal-title" id="bookModalTitle">Wybierz godzinę</div>
+        <button type="button" class="book-close" id="bookClose" aria-label="Zamknij">✕</button>
+      </div>
+      <div class="book-modal-body">
+        <div id="bookStep1">
+          <div class="booking-form">
+              <label for="bfDuration">Przewidywany czas trwania</label>
+              <select id="bfDuration">
+                <option value="1">ok. 1 godzina</option>
+                <option value="2" selected>ok. 2 godziny</option>
+                <option value="3">ok. 3 godziny</option>
+                <option value="4">ok. 4 godziny</option>
+                <option value="5">ok. 5 godzin</option>
+                <option value="6">ok. 6 godzin</option>
+                <option value="8">ok. 8 godzin (cały dzień)</option>
+              </select>
+          </div>
+          <div class="slot-picker" id="slotPicker" style="display:none;">
+            <div class="slot-picker-label">Wybierz godzinę</div>
+            <div class="slot-grid" id="slotGrid"></div>
+            <div class="slot-note" id="slotLimit" style="display:none; color:var(--primary); font-weight:600;"></div>
+            <div class="slot-note">Zajęte godziny są wyliczone na podstawie moich obecnych zleceń tego dnia. <strong style="color:var(--primary);">Zlecenie musi zakończyć się najpóźniej o 18:00. Pracę po godzinie 18:00 ustalam indywidualnie, więc w takim przypadku najpierw zadzwoń: <a href="tel:537200464" style="color:inherit; white-space:nowrap;">537 200 464</a>.</strong></div>
+            <div class="slot-note" id="slotNone" style="display:none; color:var(--coral);">Brak wolnych terminów w wybranym czasie. Wybierz inny dzień lub krótszy czas, albo zadzwoń: <a href="tel:537200464">537 200 464</a> – postaram się dopasować ☺️</div>
+          </div>
+        </div>
+        <div id="bookStep2" style="display:none;">
+          <div id="bookingFormWrap">
+            <form class="booking-form" id="bookingForm">
+              <div style="position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden;" aria-hidden="true"><label for="bfWeb">Nie wypełniaj tego pola</label><input type="text" id="bfWeb" name="website" tabindex="-1" autocomplete="off"></div>
+              <label for="bfName">Imię i nazwisko</label>
+              <input type="text" id="bfName" required autocomplete="name">
+              <label for="bfPhone">Telefon</label>
+              <input type="tel" id="bfPhone" required autocomplete="tel">
+              <label for="bfAddress">Adres sprzątania</label>
+              <input type="text" id="bfAddress" required autocomplete="street-address" placeholder="Ulica, miejscowość">
+              <label for="bfService">Usługa</label>
+              <select id="bfService">
+                <option value="usługi sprzątające">Sprzątanie</option>
+                <option value="mycie okien">Mycie okien</option>
+                <option value="usługi sprzątające i mycie okien">Sprzątanie i mycie okien</option>
+                <option value="pranie tapicerki samochodowej">Pranie tapicerki samochodowej</option>
+                <option value="pranie mebli tapicerowanych">Pranie mebli tapicerowanych</option>
+                <option value="pranie dywanów">Pranie dywanów</option>
+                <option value="sprzątanie po remoncie">Sprzątanie po remoncie</option>
+                <option value="inne">Inne (opiszę w uwagach)</option>
+              </select>
+              <label for="bfNotes">Dodatkowe informacje (opcjonalnie)</label>
+              <textarea id="bfNotes" placeholder="Metraż, liczba pokoi…"></textarea>
+              <div id="selectedDateChip"></div>
+              <button type="submit" class="btn-submit" id="bfSubmit" disabled>Wybierz najpierw termin w kalendarzu</button>
+              <div class="form-error" id="bfError" style="display:none;"></div>
+              <p class="form-note">To prośba o termin, a nie potwierdzona rezerwacja — zadzwonię pod podany numer, żeby go potwierdzić. Przy pierwszej współpracy mogę poprosić o przedpłatę za pierwszą godzinę pracy.</p>
+              <p class="form-note">Wysyłając prośbę, przekazujesz imię, telefon i adres wyłącznie w celu umówienia i realizacji zlecenia. Administratorem danych jest Vanessa Jamrozik (kontakt: vanjam9212@wp.pl). Dane nie są udostępniane osobom trzecim, a na Twoją prośbę usunę je w każdej chwili.</p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
   <div id="satModal" class="sat-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="satModalTitle">
     <div class="sat-modal-box">
       <div class="sat-modal-icon">📞</div>
@@ -603,54 +675,6 @@
             <span><i class="dot phone"></i>sobota – tylko telefonicznie</span>
           </div>
           <div class="cal-sat-note">📞 Soboty rezerwuję wyłącznie telefonicznie – zadzwoń: <a href="tel:537200464">537 200 464</a></div>
-          <div class="slot-picker" id="slotPicker" style="display:none;">
-            <div class="slot-picker-label">Wybierz godzinę</div>
-            <div class="slot-grid" id="slotGrid"></div>
-            <div class="slot-note" id="slotLimit" style="display:none; color:var(--primary); font-weight:600;"></div>
-            <div class="slot-note">Zajęte godziny są wyliczone na podstawie moich obecnych zleceń tego dnia. <strong style="color:var(--primary);">Zlecenie musi zakończyć się najpóźniej o 18:00. Pracę po godzinie 18:00 ustalam indywidualnie, więc w takim przypadku najpierw zadzwoń: <a href="tel:537200464" style="color:inherit; white-space:nowrap;">537 200 464</a>.</strong></div>
-            <div class="slot-note" id="slotNone" style="display:none; color:var(--coral);">Brak wolnych terminów w wybranym czasie. Wybierz inny dzień lub krótszy czas, albo zadzwoń: <a href="tel:537200464">537 200 464</a> – postaram się dopasować ☺️</div>
-          </div>
-        </div>
-        <div>
-          <div id="bookingFormWrap">
-            <form class="booking-form" id="bookingForm">
-              <div style="position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden;" aria-hidden="true"><label for="bfWeb">Nie wypełniaj tego pola</label><input type="text" id="bfWeb" name="website" tabindex="-1" autocomplete="off"></div>
-              <label for="bfName">Imię i nazwisko</label>
-              <input type="text" id="bfName" required autocomplete="name">
-              <label for="bfPhone">Telefon</label>
-              <input type="tel" id="bfPhone" required autocomplete="tel">
-              <label for="bfAddress">Adres sprzątania</label>
-              <input type="text" id="bfAddress" required autocomplete="street-address" placeholder="Ulica, miejscowość">
-              <label for="bfService">Usługa</label>
-              <select id="bfService">
-                <option value="usługi sprzątające">Sprzątanie</option>
-                <option value="mycie okien">Mycie okien</option>
-                <option value="usługi sprzątające i mycie okien">Sprzątanie i mycie okien</option>
-                <option value="pranie tapicerki samochodowej">Pranie tapicerki samochodowej</option>
-                <option value="pranie mebli tapicerowanych">Pranie mebli tapicerowanych</option>
-                <option value="pranie dywanów">Pranie dywanów</option>
-                <option value="sprzątanie po remoncie">Sprzątanie po remoncie</option>
-                <option value="inne">Inne (opiszę w uwagach)</option>
-              </select>
-              <label for="bfDuration">Przewidywany czas trwania</label>
-              <select id="bfDuration">
-                <option value="1">ok. 1 godzina</option>
-                <option value="2" selected>ok. 2 godziny</option>
-                <option value="3">ok. 3 godziny</option>
-                <option value="4">ok. 4 godziny</option>
-                <option value="5">ok. 5 godzin</option>
-                <option value="6">ok. 6 godzin</option>
-                <option value="8">ok. 8 godzin (cały dzień)</option>
-              </select>
-              <label for="bfNotes">Dodatkowe informacje (opcjonalnie)</label>
-              <textarea id="bfNotes" placeholder="Metraż, liczba pokoi…"></textarea>
-              <div id="selectedDateChip"></div>
-              <button type="submit" class="btn-submit" id="bfSubmit" disabled>Wybierz najpierw termin w kalendarzu</button>
-              <div class="form-error" id="bfError" style="display:none;"></div>
-              <p class="form-note">To prośba o termin, a nie potwierdzona rezerwacja — zadzwonię pod podany numer, żeby go potwierdzić. Przy pierwszej współpracy mogę poprosić o przedpłatę za pierwszą godzinę pracy.</p>
-              <p class="form-note">Wysyłając prośbę, przekazujesz imię, telefon i adres wyłącznie w celu umówienia i realizacji zlecenia. Administratorem danych jest Vanessa Jamrozik (kontakt: vanjam9212@wp.pl). Dane nie są udostępniane osobom trzecim, a na Twoją prośbę usunę je w każdej chwili.</p>
-            </form>
-          </div>
           <div id="bookingSuccess" class="booking-success" style="display:none;">
             <div class="icon-ok">✓</div>
             <h3>Prośba o termin przyjęta</h3>
@@ -824,6 +848,34 @@
     });
   }
 
+  // okno rezerwacji: krok 1 = czas trwania + godzina, krok 2 = dane kontaktowe
+  const bookModal = document.getElementById("bookModal");
+  const bookStep1 = document.getElementById("bookStep1");
+  const bookStep2 = document.getElementById("bookStep2");
+  const bookBack = document.getElementById("bookBack");
+  const bookTitle = document.getElementById("bookModalTitle");
+  function showBookStep(n){
+    bookStep1.style.display = n === 1 ? "block" : "none";
+    bookStep2.style.display = n === 2 ? "block" : "none";
+    bookBack.style.display = n === 2 ? "inline-block" : "none";
+    bookTitle.textContent = n === 1 ? (selectedDate ? fmtPolishDate(selectedDate) : "Wybierz godzinę") : "Twoje dane";
+    document.querySelector(".book-modal-body").scrollTop = 0;
+  }
+  function openBook(){
+    document.getElementById("bookingFormWrap").style.display = "";
+    document.getElementById("bookingSuccess").style.display = "none";
+    showBookStep(1);
+    bookModal.style.display = "flex";
+    document.body.style.overflow = "hidden";
+  }
+  function closeBook(){
+    bookModal.style.display = "none";
+    document.body.style.overflow = "";
+  }
+  bookBack.addEventListener("click", () => showBookStep(1));
+  document.getElementById("bookClose").addEventListener("click", closeBook);
+  bookModal.addEventListener("click", (e) => { if (e.target === bookModal) closeBook(); });
+
   const satModal = document.getElementById("satModal");
   function openSatModal(){ satModal.style.display = "flex"; const c = document.getElementById("satModalClose"); if (c) c.focus(); }
   function closeSatModal(){ satModal.style.display = "none"; }
@@ -838,7 +890,7 @@
   }
   fullModal.addEventListener("click", (e) => { if (e.target === fullModal) closeFullModal(); });
   document.getElementById("fullModalClose").addEventListener("click", closeFullModal);
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeSatModal(); closeFullModal(); } });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeSatModal(); closeFullModal(); closeBook(); } });
   // czy dany dzień ma jakąkolwiek wolną godzinę dla podanego czasu trwania (w godzinach)
   function dayHasFreeSlot(dateStr, durHours){
     durOverrideMin = durHours ? durHours * 60 : 0;
@@ -897,6 +949,8 @@
         // brak wolnych godzin tego dnia → komunikat w okienku
         if (!dayHasFreeSlot(selectedDate, 0)) {
           openFullModal("Tego dnia nie ma już wolnych terminów. Zadzwoń, a postaram się dopasować ☺️");
+        } else {
+          openBook();
         }
       });
     });
@@ -928,9 +982,10 @@
       el.addEventListener("click", () => {
         selectedTime = el.getAttribute("data-time");
         renderSlotPicker();
-        selectedChip.innerHTML = `<div class="selected-date-chip">Wybrany termin: <b>${fmtPolishDate(selectedDate)}, ${selectedTime}</b></div>`;
+        selectedChip.innerHTML = `<div class="selected-date-chip">Wybrany termin: <b>${fmtPolishDate(selectedDate)}, ${selectedTime}</b> (${bfDuration.options[bfDuration.selectedIndex].text})</div>`;
         bfSubmit.disabled = false;
         bfSubmit.textContent = "Wyślij prośbę o termin";
+        showBookStep(2);
       });
     });
   }
@@ -976,6 +1031,7 @@
   function showSuccess(){
     // schowaj klawiaturę (iPhone), żeby układ strony się ustabilizował
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    closeBook();
     document.getElementById("bookingFormWrap").style.display = "none";
     const ok = document.getElementById("bookingSuccess");
     ok.style.display = "block";
