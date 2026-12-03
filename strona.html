@@ -210,6 +210,14 @@
   /* booking */
   .booking-wrap{display:grid; grid-template-columns:1fr; max-width:520px; margin:0 auto; gap:40px; align-items:start; background:var(--surface); border:1px solid var(--line); border-radius:24px; padding:40px;}
   @media (max-width:900px){ .booking-wrap{grid-template-columns:1fr; padding:24px;} }
+  /* kalendarz: większe cele dotyku (min. 44 px) */
+  @media (max-width:560px){
+    .booking-wrap{margin-left:-32px; margin-right:-32px; padding:18px 10px; border-radius:20px;}
+    .cal-grid,.cal-weekdays{gap:4px;}
+    .cal-cell{font-size:0.95rem; border-radius:11px;}
+  }
+  .cal-head .cal-arrow{width:44px; height:44px; border-radius:12px; font-size:1.2rem;}
+  .cal-head{gap:18px;}
   .cal-head{display:flex; align-items:center; justify-content:center; gap:14px; margin-bottom:18px;}
   .cal-head .cal-label{font-family:var(--display); font-weight:600; color:var(--primary); font-size:1.1rem; min-width:130px; text-align:center;}
   .cal-arrow{width:32px; height:32px; border-radius:9px; border:1px solid var(--line); background:var(--surface); cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--primary); font-size:1rem; flex-shrink:0;}
