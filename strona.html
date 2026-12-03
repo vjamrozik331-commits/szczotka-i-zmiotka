@@ -885,6 +885,7 @@
   document.getElementById("satModalClose").addEventListener("click", closeSatModal);
   const fullModal = document.getElementById("fullModal");
   function closeFullModal(){ fullModal.style.display = "none"; }
+  let durAutoSet = false; // czas ustawiony przyciskiem z okienka — wraca do domyślnych 2 h po wyborze innego dnia
   function openFullModal(text, title, opts){
     opts = opts || {};
     document.getElementById("fullModalTitle").textContent = title || "Brak wolnych terminów";
@@ -902,7 +903,7 @@
   document.getElementById("fullModalSet").addEventListener("click", () => {
     const hrs = document.getElementById("fullModalSet").dataset.hours;
     closeFullModal();
-    if (hrs) { bfDuration.value = hrs; bfDuration.dispatchEvent(new Event("change")); }
+    if (hrs) { bfDuration.value = hrs; bfDuration.dispatchEvent(new Event("change")); durAutoSet = true; }
   });
   document.getElementById("fullModalClose").addEventListener("click", closeFullModal);
   document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; if (satModal.style.display !== "none" || fullModal.style.display !== "none") { closeSatModal(); closeFullModal(); } else { closeBook(); } });
@@ -977,6 +978,7 @@
       el.addEventListener("click", () => {
         selectedDate = el.getAttribute("data-date");
         selectedTime = null;
+        if (durAutoSet) { bfDuration.value = "2"; durAutoSet = false; }
         renderCalendar();
         renderSlotPicker();
         bfSubmit.disabled = true;
@@ -1028,6 +1030,7 @@
   calPrev.addEventListener("click", () => { viewMonth--; if (viewMonth < 0){ viewMonth = 11; viewYear--; } renderCalendar(); });
   calNext.addEventListener("click", () => { viewMonth++; if (viewMonth > 11){ viewMonth = 0; viewYear++; } renderCalendar(); });
   bfDuration.addEventListener("change", () => {
+    durAutoSet = false; // ręczna zmiana czasu przez klienta
     selectedTime = null;
     bfSubmit.disabled = true;
     bfSubmit.textContent = "Wybierz godzinę";
