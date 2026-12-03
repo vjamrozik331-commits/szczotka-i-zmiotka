@@ -335,7 +335,9 @@
     background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.3); color:#fff;
     font-size:1.1rem; cursor:pointer; display:flex; align-items:center; justify-content:center;
   }
-  footer .foot-sub{font-size:0.8rem; color:#7C9689;}
+  footer .foot-sub{font-size:0.8rem; color:#7C9689; text-wrap:balance;}
+  @media (max-width:1168px){ .process-strip .wrap{padding-left:48px; padding-right:48px;} }
+  @media (max-width:720px){ .process-step{padding-left:48px; padding-right:48px;} }
 </style>
 </head>
 <body>
@@ -378,7 +380,7 @@
   <section class="hero">
     <div class="hero-inner">
       <div>
-        <div class="eyebrow">Sprzątanie i pranie tapicerki</div>
+        <div class="eyebrow">Sprzątanie, mycie okien i pranie tapicerki</div>
         <h1>Porządek, który<br><em>zostaje</em> na dłużej.</h1>
         <p class="hero-sub">Kompleksowe usługi sprzątające. Przyjeżdżam z własnym sprzętem, dbam o szczegóły i buduję relacje oparte na zaufaniu — bo wiem, że wpuszczenie kogoś do swojego domu to kwestia komfortu, nie tylko czystości.</p>
         <div class="hero-ctas">
@@ -422,7 +424,7 @@
         <div>
           <div class="section-eyebrow">O mnie</div>
           <h2>Kim jestem</h2>
-          <p class="about-text">Nazywam się Vanessa Jamrozik i prowadzę „Szczotkę i Zmiotkę" — firmę oferującą sprzątanie oraz pranie tapicerki w Bolesławcu i okolicach. Pracuję z własnym sprzętem i dbam o to, żeby każde zlecenie było wykonane tak, jak sama chciałabym, żeby wykonano je u mnie.</p>
+          <p class="about-text">Nazywam się Vanessa Jamrozik i prowadzę „Szczotkę i Zmiotkę” — firmę oferującą sprzątanie oraz pranie tapicerki w Bolesławcu i okolicach. Pracuję z własnym sprzętem i dbam o to, żeby każde zlecenie było wykonane tak, jak sama chciałabym, żeby wykonano je u mnie.</p>
           <p class="about-text">To nie jest dla mnie zwykła praca. Każdy dom traktuję z takim szacunkiem, z jakim chciałabym, żeby ktoś traktował mój własny. Nauczyłam się, że liczą się nie tylko czyste podłogi i lśniące okna, ale przede wszystkim zaufanie — dlatego zawsze pytam o Twoje potrzeby, alergie i preferencje, zanim zabiorę się do pracy.</p>
           <p class="about-text">Najbardziej cieszy mnie to, że wielu moich klientów jest ze mną od samego początku — to dla mnie największy dowód, że robię to, co lubię, i potrafię sprostać Twoim oczekiwaniom. Pozwól, że zadbam o Twój dom <em>tak, jak dbam o swój</em>, a Ty w tym czasie zajmij się innymi, równie ważnymi sprawami.</p>
         </div>
@@ -444,15 +446,15 @@
               <li>Sprzątanie mieszkań po i przed wynajmem</li>
               <li>Sprzątanie po remoncie</li>
               <li>Mycie okien</li>
+              <li>Mycie i czyszczenie sprzętu AGD</li>
             </ul>
           </div>
           <div>
-            <div class="svc-group-title">Pranie i tapicerka</div>
+            <div class="svc-group-title">Pranie tapicerki</div>
             <ul class="svc-list">
               <li>Sprzątanie i pranie tapicerki samochodowej</li>
               <li>Pranie mebli tapicerowanych</li>
               <li>Pranie dywanów</li>
-              <li>Mycie i czyszczenie sprzętu AGD</li>
             </ul>
           </div>
         </div>
@@ -481,7 +483,7 @@
         <div class="value-card">
           <div class="value-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#154A3F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
           <h4>Dbałość o szczegóły</h4>
-          <p>Sprzątam tak, żeby efekt było widać — nie tylko „na szybko".</p>
+          <p>Sprzątam tak, żeby efekt było widać — nie tylko „na szybko”.</p>
         </div>
         <div class="value-card">
           <div class="value-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.6l-1-1a5.5 5.5 0 10-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 000-7.8z" stroke="#154A3F" stroke-width="1.7" stroke-linejoin="round"/></svg></div>
@@ -648,8 +650,8 @@
       </div>
     </div>
     <div class="process-grid">
-      <div class="process-step"><span class="process-num">1</span><h4>Wybierz termin online lub zadzwoń!</h4><p>W kalendarzu znajdziesz moje wolne terminy. Możesz sprawdzić godziny i dopasować je do swojego grafiku samodzielnie. Zaznaczasz wolny dzień w kalendarzu i zostawiasz swoje dane, a ja dzwonię, żeby potwierdzić termin. Możesz też od razu zadzwonić pod numer 537 200 464.</p></div>
-      <div class="process-step"><span class="process-num">2</span><h4>Termin trafia do terminarza</h4><p>Zgłoszenie od razu widać w moim kalendarzu — jeśli coś wymaga ustalenia, zadzwonię.</p></div>
+      <div class="process-step"><span class="process-num">1</span><h4>Wybierz termin online lub zadzwoń</h4><p>Zaznacz wolny dzień i godzinę w kalendarzu, zostaw dane. Możesz też od razu zadzwonić: 537 200 464.</p></div>
+      <div class="process-step"><span class="process-num">2</span><h4>Dzwonię, żeby potwierdzić</h4><p>Zgłoszenie od razu widzę w moim kalendarzu. Dzwonię, żeby potwierdzić szczegóły.</p></div>
       <div class="process-step"><span class="process-num">3</span><h4>Sprzątam</h4><p>Przyjeżdżam punktualnie, z własnym sprzętem, i zostawiam porządek. Zanim zacznę, dopytam o alergie w domu oraz czy sprzątać na Twoich środkach czystości, czy na moich.</p></div>
     </div>
   </section>
@@ -704,7 +706,7 @@
           <div class="value" style="font-size:1.1rem; word-break:break-all;">vanjam9212@wp.pl</div>
         </a>
       </div>
-      <p class="social-nudge">Nie jesteś jeszcze przekonana? Zobacz moje realizacje, zanim zadzwonisz.</p>
+      <p class="social-nudge">Chcesz zobaczyć więcej, zanim zadzwonisz? Zajrzyj na moje realizacje.</p>
       <p class="social-intro">Zobacz efekty mojej pracy:</p>
       <div class="social-row">
         <a class="social-btn" href="https://www.instagram.com/zmiotkaszczotkai/" target="_blank" rel="noopener" aria-label="Instagram">
